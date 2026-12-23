@@ -1,5 +1,4 @@
 ﻿using gAPI.Core.Attributes;
-using gAPI.Core.Enums;
 using gAPI.Core.Interfaces;
 using System.ComponentModel.DataAnnotations;
 
@@ -16,7 +15,6 @@ public class User : ICrudEntity
     [StringLength(128, MinimumLength = 0)]
     [Required(AllowEmptyStrings = false)]
     public string UserName { get; set; } = string.Empty;
-    [IsName(" (", FormattingOption.ToString, ")")]
     [StringLength(255, MinimumLength = 0)]
     [Required(AllowEmptyStrings = false)]
     public string Email { get; set; } = string.Empty;
@@ -27,5 +25,5 @@ public class User : ICrudEntity
     public bool CanUpdate { get; set; }
     [IsReadOnly]
     public bool CanDelete { get; set; }
-    public override string ToString() => $"{UserName} {Email}";
+    public override string ToString() => string.Join(" ", new string[] { ("" + UserName + "") });
 }

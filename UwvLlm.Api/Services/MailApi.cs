@@ -1,15 +1,20 @@
-﻿using gAPI.Generated;
+using gAPI.Generated;
+using gAPI.Core.Ids;
+using Microsoft.EntityFrameworkCore;
+using UwvLlm.Infrastructure.Data.Entities;
+using MailMessage = UwvLlm.Shared.Public.Dtos.MailMessage;
+using UserNotification = UwvLlm.Shared.Public.Dtos.UserNotification;
 using UwvLlm.Shared.Public.CrudInterfaces;
 using UwvLlm.Shared.Public.Dtos;
 using UwvLlm.Shared.Public.Enums;
 using UwvLlm.Shared.Public.Interfaces;
 
-namespace UwvLlm.Api.Core.Services;
+namespace UwvLlm.Api.Services;
 
 public class MailApi(
     IAuthenticationService authenticationService,
     IMailMessagesCrudService mailService,
-    IUserNotificationsCrudService notificationService,
+    IDbContextFactory<ApplicationDbContext> factory,
     IBusContext busContext,
     IClientContext clientContext)
     : IMailApi
@@ -38,12 +43,24 @@ public class MailApi(
         // Create new notification dto for the user
         var userNotification = CreateNotification(mailMessage);
 
-        // Create new notification in db
-        var notificationResult = await notificationService.Create(userNotification, ct);
-        var notification = notificationResult.ThrowIfNull();
+        // Persist the recipient's notification on the trusted server path. The
+        // public notification CRUD remains restricted to the signed-in user.
+        await using var db = await factory.CreateDbContextAsync(ct);
+        var entity = new UwvLlm.Infrastructure.Data.Entities.UserNotification
+        {
+            UserId = userNotification.UserId,
+            ExternalType = userNotification.ExternalType,
+            ExternalId = userNotification.ExternalId,
+            Title = userNotification.Title,
+            Message = userNotification.Message,
+            QuickOptions = userNotification.QuickOptions
+        };
+        db.UserNotifications.Add(entity);
+        await db.SaveChangesAsync(ct);
+        userNotification.Id = entity.Id;
 
-        // Send notification to the user
-        clientContext.NotificationHub.ToAll().OnNotificationReceived(notification);
+        // A mail notification is private to the recipient, not a broadcast.
+        clientContext.NotificationHub.ToUser(new UserId(entity.UserId.ToString())).OnNotificationReceived(userNotification);
     }
     private static UserNotification CreateNotification(MailMessage mailMessage)
         => new()

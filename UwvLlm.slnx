@@ -4,42 +4,15 @@
     <Project Path="UwvLlm.App/UwvLlm.App.csproj" Id="a22a3074-67d3-433f-9089-6566a64f8542">
       <Deploy Solution="Debug|*" />
     </Project>
+    <Project Path="UwvLlm.App.Core/UwvLlm.App.Core.csproj" Id="d7da95e3-4a2e-4f91-bafd-d4360da2354d" />
     <Project Path="UwvLlm.Fabric/UwvLlm.Fabric.csproj" Id="741459c8-905f-4511-ae23-9b8283c10d41" />
     <Project Path="UwvLlm.LlmProxy/UwvLlm.LlmProxy.csproj" Id="f4b6d9fd-1aaa-432a-bcc1-91e93261430b" />
     <Project Path="UwvLlm.Storage/UwvLlm.Storage.csproj" Id="a184ac3f-a28a-4e72-8a5b-0f61ae38dea5" />
   </Folder>
-  <Folder Name="/Core/">
-    <Project Path="UwvLlm.Api.Core/UwvLlm.Api.Core.csproj" Id="26295ce6-4320-41cb-aa4a-206f4089f821" />
-    <Project Path="UwvLlm.App.Core/UwvLlm.App.Core.csproj" Id="d7da95e3-4a2e-4f91-bafd-d4360da2354d" />
+  <Folder Name="/Shared/">
     <Project Path="UwvLlm.Infrastructure.Data/UwvLlm.Infrastructure.Data.csproj" Id="544a8f93-80e4-4b49-819d-05bd8b104d80" />
-    <Project Path="UwvLlm.LlmProxy.Core/UwvLlm.LlmProxy.Core.csproj" Id="d7b63eac-72f4-4a6f-87de-352f7a216ee6" />
     <Project Path="UwvLlm.Shared.Private/UwvLlm.Shared.Private.csproj" Id="7b5e2458-b601-4c3f-b2d9-51a2af04c542" />
     <Project Path="UwvLlm.Shared.Public/UwvLlm.Shared.Public.csproj" Id="2f380807-1cec-4eb5-bc9e-f2382a973d5c" />
-  </Folder>
-  <Folder Name="/gApi/">
-    <Project Path="gAPI/gAPI.AutoApi.Client/gAPI.AutoApi.Client.csproj" />
-    <Project Path="gAPI/gAPI.AutoApi.Server/gAPI.AutoApi.Server.csproj" />
-    <Project Path="gAPI/gAPI.AutoAuth.Client/gAPI.AutoAuth.Client.csproj" />
-    <Project Path="gAPI/gAPI.AutoAuth.Server/gAPI.AutoAuth.Server.csproj" />
-    <Project Path="gAPI/gAPI.AutoBus/gAPI.AutoBus.csproj" />
-    <Project Path="gAPI/gAPI.AutoComponent/gAPI.AutoComponent.csproj" />
-    <Project Path="gAPI/gAPI.AutoPage/gAPI.AutoPage.csproj" />
-    <Project Path="gAPI/gAPI.AutoSerializer/gAPI.AutoSerializer.csproj" />
-    <Project Path="gAPI/gAPI.AutoWss.Client/gAPI.AutoWss.Client.csproj" />
-    <Project Path="gAPI/gAPI.AutoWss.Server/gAPI.AutoWss.Server.csproj" />
-    <Project Path="gAPI/gAPI.CodeGen.Backend/gAPI.CodeGen.Backend.csproj" />
-    <Project Path="gAPI/gAPI.CodeGen.Frontend/gAPI.CodeGen.Frontend.csproj" />
-    <Project Path="gAPI/gAPI.Core.Client/gAPI.Core.Client.csproj" />
-    <Project Path="gAPI/gAPI.Core.Server/gAPI.Core.Server.csproj" />
-    <Project Path="gAPI/gAPI.Core.ServiceBus.AzureServiceBus/gAPI.Core.ServiceBus.AzureServiceBus.csproj" />
-    <Project Path="gAPI/gAPI.Core.ServiceBus.Fabric/gAPI.Core.ServiceBus.Fabric.csproj" />
-    <Project Path="gAPI/gAPI.Core.ServiceBus.RabbitMQ/gAPI.Core.ServiceBus.RabbitMQ.csproj" />
-    <Project Path="gAPI/gAPI.Core/gAPI.Core.csproj" />
-    <Project Path="gAPI/gAPI.EntityFrameworkDisk/gAPI.EntityFrameworkDisk.csproj" Id="029210cf-d7d2-4357-9b15-b40d069194be" />
-    <Project Path="gAPI/gAPI.Fabric.Server/gAPI.Fabric.Server.csproj" />
-    <Project Path="gAPI/gAPI.Storage.Client/gAPI.Storage.Client.csproj" />
-    <Project Path="gAPI/gAPI.Storage.Core/gAPI.Storage.Core.csproj" />
-    <Project Path="gAPI/gAPI.Storage.Server/gAPI.Storage.Server.csproj" />
   </Folder>
   <Folder Name="/Generators/">
     <Project Path="UwvLlm.BackendGenerator/UwvLlm.BackendGenerator.csproj" Id="de0964aa-4a60-40ea-a230-975b567a34d1" />

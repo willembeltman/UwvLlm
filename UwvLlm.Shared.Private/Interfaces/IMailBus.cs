@@ -2,7 +2,7 @@
 
 namespace UwvLlm.Shared.Private.Interfaces;
 
-[GenerateBus]
+// No methods: do not generate a bus client until a contract is defined.
 public interface IMailBus
 {
 }

@@ -1,7 +1,7 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 	</PropertyGroup>
@@ -11,11 +11,9 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!--<ProjectReference Include="..\gAPI\gAPI.AutoApi.Client\gAPI.AutoApi.Client.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
-		<ProjectReference Include="..\gAPI\gAPI.AutoSse.Client\gAPI.AutoSse.Client.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />-->
-		<ProjectReference Include="..\gAPI\gAPI.AutoApi.Client\gAPI.AutoApi.Client.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
-		<ProjectReference Include="..\gAPI\gAPI.AutoAuth.Client\gAPI.AutoAuth.Client.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
-		<ProjectReference Include="..\gAPI\gAPI.Core.Client\gAPI.Core.Client.csproj" />
+		<PackageReference Include="gAPI.AutoApi.Client" Version="0.0.9-beta" PrivateAssets="all" />
+		<PackageReference Include="gAPI.AutoAuth.Client" Version="0.0.9-beta" PrivateAssets="all" />
+		<PackageReference Include="gAPI.Core.Client" Version="0.0.9-beta" />
 	</ItemGroup>
 
 	<ItemGroup>

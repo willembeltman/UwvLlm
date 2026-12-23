@@ -5,31 +5,30 @@ using UwvLlm.Infrastructure.Data.Entities;
 namespace UwvLlm.Infrastructure.Data.UseCases;
 
 public class MailMessagesUseCase(
-    ApplicationDbContext db,
     IAuthenticationService<User, UwvLlm.Shared.Public.Dtos.State> authenticationService)
-    : gAPI.Core.Server.Interfaces.IUseCase<MailMessage, UwvLlm.Shared.Public.Dtos.MailMessage, Guid>
+    : gAPI.Core.Server.Interfaces.IUseCase<ApplicationDbContext, MailMessage, UwvLlm.Shared.Public.Dtos.MailMessage, Guid>
 {
     private Guid? CurrentUserId => authenticationService.State.User?.Id;
 
-    public async Task<bool> IsAllowedAsync(CancellationToken ct) => CurrentUserId != null;
-    public async Task<bool> CanListAsync(CancellationToken ct) => CurrentUserId != null;
-    public async Task<bool> CanCreateAsync(CancellationToken ct) => authenticationService.State.User != null;
-    public async Task<bool> CanCreateAsync(UwvLlm.Shared.Public.Dtos.MailMessage dto, CancellationToken ct) => true; // All emails will be created by the current user, so no need to check the dto
-    public async Task<bool> CanReadAsync(UwvLlm.Shared.Public.Dtos.MailMessage dto, CancellationToken ct) 
+    public async Task<bool> IsAllowedAsync(ApplicationDbContext db, CancellationToken ct) => CurrentUserId != null;
+    public async Task<bool> CanListAsync(ApplicationDbContext db, CancellationToken ct) => CurrentUserId != null;
+    public async Task<bool> CanCreateAsync(ApplicationDbContext db, CancellationToken ct) => authenticationService.State.User != null;
+    public async Task<bool> CanCreateAsync(ApplicationDbContext db, UwvLlm.Shared.Public.Dtos.MailMessage dto, CancellationToken ct) => true; // All emails will be created by the current user, so no need to check the dto
+    public async Task<bool> CanReadAsync(ApplicationDbContext db, UwvLlm.Shared.Public.Dtos.MailMessage dto, CancellationToken ct)
         => IsCurrentUserParticipant(dto);
-    public async Task<bool> CanUpdateAsync(UwvLlm.Shared.Public.Dtos.MailMessage dto, CancellationToken ct) 
+    public async Task<bool> CanUpdateAsync(ApplicationDbContext db, UwvLlm.Shared.Public.Dtos.MailMessage dto, CancellationToken ct)
         => IsCurrentUserParticipant(dto);
-    public async Task<bool> CanDeleteAsync(UwvLlm.Shared.Public.Dtos.MailMessage dto, CancellationToken ct) 
+    public async Task<bool> CanDeleteAsync(ApplicationDbContext db, UwvLlm.Shared.Public.Dtos.MailMessage dto, CancellationToken ct)
         => IsCurrentUserParticipant(dto);
 
-    public async Task<MailMessage?> FindByMatchAsync(UwvLlm.Shared.Public.Dtos.MailMessage dto, CancellationToken ct) 
+    public async Task<MailMessage?> FindByMatchAsync(ApplicationDbContext db, UwvLlm.Shared.Public.Dtos.MailMessage dto, CancellationToken ct)
         => null; // If you implement this, also use includes
-    public async Task<MailMessage?> FindByIdAsync(Guid id, CancellationToken ct) 
-        => await ListAll()
+    public async Task<MailMessage?> FindByIdAsync(ApplicationDbContext db, Guid id, CancellationToken ct)
+        => await ListAll(db)
             .Include(a => a.FromUser)
             .Include(a => a.ToUser)
             .FirstOrDefaultAsync(a => a.Id == id, ct);
-    public IQueryable<MailMessage> ListAll()
+    public IQueryable<MailMessage> ListAll(ApplicationDbContext db)
     {
         var currentUserId = CurrentUserId;
         if (currentUserId == null)
@@ -40,7 +39,7 @@ public class MailMessagesUseCase(
         return db.MailMessages.Where(a => a.FromUserId == currentUserId || a.ToUserId == currentUserId);
     }
 
-    public async Task<bool> AddAsync(MailMessage entityToAdd, CancellationToken ct) 
+    public async Task<bool> AddAsync(ApplicationDbContext db, MailMessage entityToAdd, CancellationToken ct)
     {
         var currentUserId = CurrentUserId;
         if (currentUserId == null) return false;
@@ -52,7 +51,7 @@ public class MailMessagesUseCase(
         await db.SaveChangesAsync(ct);
         return true;
     }
-    public async Task<bool> UpdateAsync(MailMessage updatedEntity, UwvLlm.Shared.Public.Dtos.MailMessage dto, CancellationToken ct)
+    public async Task<bool> UpdateAsync(ApplicationDbContext db, MailMessage updatedEntity, UwvLlm.Shared.Public.Dtos.MailMessage dto, CancellationToken ct)
     {
         var entry = db.Entry(updatedEntity);
         var fromUserId = entry.Property(a => a.FromUserId).OriginalValue;
@@ -69,7 +68,7 @@ public class MailMessagesUseCase(
         await db.SaveChangesAsync(ct);
         return true;
     }
-    public async Task<bool> RemoveAsync(MailMessage entity, CancellationToken ct)
+    public async Task<bool> RemoveAsync(ApplicationDbContext db, MailMessage entity, CancellationToken ct)
     {
         if (CurrentUserId != entity.FromUserId && CurrentUserId != entity.ToUserId) return false;
 
