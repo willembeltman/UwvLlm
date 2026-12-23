@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using OllamaSharp;
 using System.Globalization;
-using UwvLlm.LlmProxy.Core.Services;
+using UwvLlm.LlmProxy.Services;
 
 var invariantCulture = CultureInfo.InvariantCulture;
 CultureInfo.DefaultThreadCurrentCulture = invariantCulture;
@@ -20,8 +20,8 @@ builder.Configuration.AddEnvironmentVariables();
 
 builder.Services.AddAutoBus(builder.Configuration);
 builder.Services.AddChatClient(new OllamaApiClient(
-    new Uri("http://localhost:11434"),
-    "gpt-oss:20b"
+    new Uri(builder.Configuration["OllamaUrl"] ?? "http://localhost:11434"),
+    builder.Configuration["OllamaModel"] ?? "gpt-oss:20b"
 ));
 builder.Services.AddHostedService<AutoReplyGeneratorBus>();
 

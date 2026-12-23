@@ -29,5 +29,5 @@ public class MailMessage : ICrudEntity
     public bool CanUpdate { get; set; }
     [IsReadOnly]
     public bool CanDelete { get; set; }
-    public override string ToString() => $"{Subject} {Date:dd-MM-yyyy HH:mm}";
+    public override string ToString() => string.Join(" ", new string[] { ("" + Subject + ""), (" (" + ("0" + Date.Day).Substring(("0" + Date.Day).Length - 2) + "-" + ("0" + Date.Month).Substring(("0" + Date.Month).Length - 2) + "-" + (Date.Year) + " " + ("0" + Date.Hour).Substring(("0" + Date.Hour).Length - 2) + ":" + ("0" + Date.Minute).Substring(("0" + Date.Minute).Length - 2) + ")") });
 }

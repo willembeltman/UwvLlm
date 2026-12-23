@@ -34,21 +34,21 @@ For client-to-server calls:
 Example:
 
 - Interface: `UwvLlm.Shared.Public/Interfaces/IMailApi.cs`
-- Implementation: `UwvLlm.Api.Core/Services/MailApi.cs`
+- Implementation: `UwvLlm.Api/Services/MailApi.cs`
 - Client usage: `UwvLlm.App.Core/Services/EmailService.cs`
 
 `IMailApi` is marked with `[GenerateApi]` and `[IsAuthorized]`. The app injects `IMailApi` and calls `SendMail`. The actual implementation runs in `MailApi` on the API side.
 
 API startup is configured in `UwvLlm.Api/Program.cs` with:
 
-- `AddAutoApi(...)`
-- `MapAutoApi<AuthenticationMiddleware<...>>()`
+- `AddAutoApiServer(builder.Configuration)`
+- `MapAutoApiServer()`
 - authentication/state services and state mappings
 
 Client startup is configured in `UwvLlm.App/MauiProgram.cs` with:
 
-- `AddAutoApiClient()`
-- `AddAuthenticationServices<State>(...)`
+- `AddAutoApiClient(builder.Configuration)`
+- `AddAutoAuthClient(builder.Configuration)`
 
 ## Server to client hubs
 
@@ -63,32 +63,32 @@ Example:
 
 - Interface: `UwvLlm.Shared.Public/Interfaces/INotificationHub.cs`
 - Client implementation: `UwvLlm.App.Core/ViewModels/NotificationHubViewModel.cs`
-- Server-side caller: `UwvLlm.Api.Core/Handlers/GenerateAutoReplyResponseHandler.cs`
+- Server-side caller: `UwvLlm.Api/Services/MailApi.cs`
 
-`INotificationHub` is marked with `[GenerateHub]` and `[IsAuthorized]`. `NotificationHubViewModel` implements the interface and subscribes with `ClientConnection.SubscribeAsync(this)`. The API side uses `INotificationHubContext`, for example `notificationHub.ToAll.OnNotificationReceived(...)`, to send generated SSE callbacks back to the app.
+`INotificationHub` is marked with `[GenerateHub]` and `[IsAuthorized]`. `NotificationHubViewModel` implements the interface and subscribes with `ClientConnection.SubscribeAsync(this)`. The API side uses `INotificationHubContext`, for example `notificationHub.ToUser(...)`, to send generated SSE callbacks back to the app.
 
 SSE startup is configured in:
 
-- API: `AddAutoSse(...)` and `MapAutoSse()` in `UwvLlm.Api/Program.cs`
-- App: `AddAutoSseClient()` in `UwvLlm.App/MauiProgram.cs`
+- API: `AddAutoApiServer(...)` and `MapAutoApiServer()` in `UwvLlm.Api/Program.cs`
+- App: `AddAutoApiClient(...)` in `UwvLlm.App/MauiProgram.cs`
 
 ## Service bus and LLM proxy
 
-RabbitMQ is used as a service bus between the API and the LLM proxy. This is a quick generic solution built for the PoC.
+RabbitMQ is used as the AutoBus service bus between the API and the LLM proxy; Fabric remains responsible for SSE/WSS routing. The solution uses .NET 11 and gAPI 0.0.9-beta NuGet packages; the former gAPI submodule is no longer needed.
 
 The relevant pieces are:
 
-- API caller: `UwvLlm.Api.Core/Services/MailApi.cs`
-- LLM proxy handler: `UwvLlm.LlmProxy.Core/Handlers/GenerateAutoReplyRequestHandler.cs`
-- API response handler: `UwvLlm.Api.Core/Handlers/GenerateAutoReplyResponseHandler.cs`
+- API caller: `UwvLlm.Api/Services/MailApi.cs`
+- LLM proxy handler: `UwvLlm.LlmProxy/Services/AutoReplyGeneratorBus.cs`
+- API response handler: `UwvLlm.Api/Handlers/GenerateAutoReplyResponseHandler.cs`
 - Message contracts: `UwvLlm.Shared.Private/Messages`
 
 When mail is sent, `MailApi.SendMail` stores the message through the generated CRUD service and sends a `GenerateAutoReplyRequest` to the `"LlmProxy"` bus. The LLM proxy receives that request, calls Ollama through `ILlmClient`/`OllamaClient`, stores the generated auto-response, and sends a `GenerateAutoReplyResponse` back to the `"Api"` bus. The API then creates a notification and sends it to clients through the generated gAPI hub.
 
 Service bus startup is configured in:
 
-- API: `UwvLlm.Api/Program.cs`, ending with `app.RunWithServiceBus(busName: "Api")`
-- LLM proxy: `UwvLlm.LlmProxy/Program.cs`, ending with `StartConsoleWithServiceBusAsync()`
+- API: `UwvLlm.Api/Program.cs`, using `AddAutoBus(builder.Configuration)`
+- LLM proxy: `UwvLlm.LlmProxy/Program.cs`, using `AddAutoBus(builder.Configuration)`
 
 ## Backend generator
 
@@ -108,9 +108,9 @@ Generated CRUD services are part of normal app flow. For example, `MailApi` uses
 - Prefer using the existing generated gAPI interfaces and CRUD services instead of adding hand-written REST endpoints.
 - Keep public API contracts in `UwvLlm.Shared.Public`.
 - Keep internal service bus message contracts in `UwvLlm.Shared.Private`.
-- Keep API-side business behavior in `UwvLlm.Api.Core`.
+- Keep API-side business behavior in `UwvLlm.Api`.
 - Keep MAUI app view models and app-facing services in `UwvLlm.App.Core`.
-- Keep Ollama/LLM proxy behavior in `UwvLlm.LlmProxy.Core` and `UwvLlm.Infrastructure.Llm`.
+- Keep Ollama/LLM proxy behavior in `UwvLlm.LlmProxy` and `UwvLlm.Infrastructure.Llm`.
 - If a generated file or generated directory looks wrong, first inspect `UwvLlm.BackendGenerator/Program.cs` and the EF model before manually editing generated output.
 
 # Global project structure
@@ -146,11 +146,7 @@ Generated CRUD services are part of normal app flow. For example, `MailApi` uses
     \UwvLlm.Api\Extensions
         - Startup extensions
 
-    \UwvLlm.Api.Core
-        - Library: Backend
-    \UwvLlm.Api.Core\Handlers
-        - Service bus handlers
-    \UwvLlm.Api.Core\Services
+    \UwvLlm.Api\Services
         - Service implementations for backend services
 
     \UwvLlm.Api.Core.Test
@@ -163,9 +159,7 @@ Generated CRUD services are part of normal app flow. For example, `MailApi` uses
     \UwvLlm.LlmProxy\Extensions
         - Startup extensions
 
-    \UwvLlm.LlmProxy.Core
-        - Library: LLM proxy
-    \UwvLlm.LlmProxy.Core\Handlers
+    \UwvLlm.LlmProxy\Services
         - Service bus handlers
 
     \UwvLlm.LlmProxy.Core.Test

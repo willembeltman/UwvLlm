@@ -1,11 +1,11 @@
-﻿using gAPI.Generated;
+using gAPI.Generated;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Hosting;
 using System.Text.Json;
 using UwvLlm.Shared.Private.Interfaces;
 using UwvLlm.Shared.Public.Dtos;
 
-namespace UwvLlm.LlmProxy.Core.Services;
+namespace UwvLlm.LlmProxy.Services;
 
 public class AutoReplyGeneratorBus(
     IBusConnection busConnection,

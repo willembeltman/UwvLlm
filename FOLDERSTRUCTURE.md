@@ -28,16 +28,12 @@
 
 ## Api
 
-	\UwvLlm.Api 
+	\UwvLlm.Api
 		- WebApi: Backend
 	\UwvLlm.Api\Extensions
 		- Startup extentions
 
-	\UwvLlm.Api.Core 
-		- Library: Backend
-	\UwvLlm.Api.Core\Handlers
-		- Service bus handlers
-	\UwvLlm.Api.Core\Services
+	\UwvLlm.Api\Services
 		- Service implementaties voor backend services
 
 	\UwvLlm.Api.Core.Test
@@ -50,9 +46,7 @@
 	\UwvLlm.LlmProxy\Extensions
 		- Voor startup
 
-	\UwvLlm.LlmProxy.Core
-		- Library: Llm proxy
-	\UwvLlm.LlmProxy.Core\Handlers
+	\UwvLlm.LlmProxy\Services
 		- Service bus handlers
 
 	\UwvLlm.LlmProxy.Core.Test

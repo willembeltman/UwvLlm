@@ -60,9 +60,9 @@ public static class MauiProgram
         builder.Services.AddScoped<IEmailService, EmailService>();
         builder.Services.AddScoped<IDispatcherService, DispatcherService>();
 
-        builder.Services.AddScoped<NavigationService>();
-        builder.Services.AddScoped<INavigationService>(sp => sp.GetRequiredService<NavigationService>());
-        builder.Services.AddScoped<IUriNavigationManager>(sp => sp.GetRequiredService<NavigationService>());
+        builder.Services.AddSingleton<NavigationService>();
+        builder.Services.AddSingleton<INavigationService>(sp => sp.GetRequiredService<NavigationService>());
+        builder.Services.AddSingleton<IUriNavigationManager>(sp => sp.GetRequiredService<NavigationService>());
         builder.Services.AddScoped<INotificationHub>(sp => sp.GetRequiredService<NotificationPageViewModel>());
         builder.Services.AddScoped<IUiService, UiService>();
 

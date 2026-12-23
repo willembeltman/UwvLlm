@@ -1,8 +1,8 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 	</PropertyGroup>
@@ -17,7 +17,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\UwvLlm.LlmProxy.Core\UwvLlm.LlmProxy.Core.csproj" />
+		<PackageReference Include="Microsoft.Extensions.AI" Version="10.11.0" />
+		<PackageReference Include="OllamaSharp" Version="5.5.2" />
+		<ProjectReference Include="..\UwvLlm.Shared.Private\UwvLlm.Shared.Private.csproj" />
+		<PackageReference Include="gAPI.Core.ServiceBus.RabbitMQ" Version="0.0.9-beta" />
+		<PackageReference Include="gAPI.AutoBus" Version="0.0.9-beta" PrivateAssets="all" />
 	</ItemGroup>
 
 </Project>

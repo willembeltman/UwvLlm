@@ -3,15 +3,15 @@ var builder = DistributedApplication.CreateBuilder(args);
 var sql = builder.AddSqlServer("sql")
     .AddDatabase("DefaultConnection");
 
-var rabbit = builder.AddRabbitMQ("ServiceBus")
+var rabbit = builder.AddRabbitMQ("ServiceBusConnection")
     .WithManagementPlugin();
 
-var fabric = builder.AddProject<Projects.UwvLlm_Fabric>("fabric")
+var fabric = builder.AddDotnetProject("fabric", "../UwvLlm.Fabric/UwvLlm.Fabric.csproj")
     .WithEnvironment("Port", "9494")
-    .WithEnvironment("BusPort", "9595");
+    .WithEnvironment("BusPort", "9696");
 
 // Storage API
-var storage = builder.AddProject<Projects.UwvLlm_Storage>("storage")
+var storage = builder.AddDotnetProject("storage", "../UwvLlm.Storage/UwvLlm.Storage.csproj")
     .WithReference(rabbit)
     .WaitFor(rabbit)
     .WithEnvironment("QueueName", "Standard")
@@ -19,29 +19,29 @@ var storage = builder.AddProject<Projects.UwvLlm_Storage>("storage")
     .WithExternalHttpEndpoints();
 
 // Llm (console app)
-var llmproxy = builder.AddProject<Projects.UwvLlm_LlmProxy>("llmproxy")
+var llmproxy = builder.AddDotnetProject("llmproxy", "../UwvLlm.LlmProxy/UwvLlm.LlmProxy.csproj")
     .WithReference(rabbit)
     .WaitFor(rabbit)
     .WithEnvironment("QueueName", "Standard");
 
 // Core API
-var api = builder.AddProject<Projects.UwvLlm_Api>("api")
+var api = builder.AddDotnetProject("api", "../UwvLlm.Api/UwvLlm.Api.csproj")
     .WithReference(sql)
-    .WithReference(rabbit)
     .WithReference(storage)
     .WithReference(fabric)
     .WithReference(llmproxy)
+    .WaitFor(fabric)
     .WaitFor(sql)
+    .WithReference(rabbit)
     .WaitFor(rabbit)
     .WithEnvironment("CreateDatabase", "true")
     .WithEnvironment("UseMemoryDatabase", "false")
     .WithEnvironment("QueueName", "Standard")
-    .WithEnvironment("FABRIC__HOST", "localhost")
-    .WithEnvironment("FABRIC__PORT", "9494")
+    .WithEnvironment("ConnectionStrings__FabricConnection", "Server=localhost;Port=9494;")
     .WithExternalHttpEndpoints();
 
 // Console app that behaves like a client and runs the app integration flow.
-builder.AddProject<Projects.UwvLlm_App_Core_IntegrationTest>("app-integration-test")
+builder.AddDotnetProject("app-integration-test", "../UwvLlm.App.Core.IntegrationTest/UwvLlm.App.Core.IntegrationTest.csproj")
     .WithReference(api)
     .WaitFor(api)
     .WaitFor(llmproxy)

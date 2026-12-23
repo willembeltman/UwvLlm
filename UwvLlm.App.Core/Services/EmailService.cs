@@ -34,7 +34,7 @@ public class EmailService(
             Subject = subject,
             Content = body
         };
-        mailApi.SendMail(mail, ct);
+        await mailApi.SendMail(mail, ct);
 
         await uiService.ShowAlertAsync("OK", $"Mail verstuurd naar {toUserId}", "OK");
         await navigationService.GotoMainPageAsync();

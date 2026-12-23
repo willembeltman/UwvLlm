@@ -10,7 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddAutoApiServer(builder.Configuration);
 builder.Services.AddAutoAuthServer(builder.Configuration);
 builder.Services.AddAutoBus(builder.Configuration);
-builder.Services.AddStorage(builder.Configuration);
+builder.Services.AddAutoStorage(builder.Configuration);
 
 builder.Services.AddOpenApi();
 builder.Services.AddCrudMappings();
